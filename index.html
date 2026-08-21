@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>متجر المواد الغذائية واللحوم الطازجة</title>
+  <title>مسواك - سوق المواد الغذائية الطازجة</title>
   <style>
     * {
       box-sizing: border-box;
@@ -32,14 +32,105 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
 
-    /* شريط أقسام المتجر الشفاف */
+    /* منطقة البحث واللوكو */
+    .header-container {
+      background-color: #ffffff;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .site-logo {
+      width: 45px;
+      height: 45px;
+    }
+
+    .brand-name {
+      font-size: 2.8rem;
+      color: #2e7d32;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 600px;
+      padding: 14px 20px;
+      border: 2px solid #2e7d32;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      outline: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .search-input:focus {
+      box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2);
+      transform: scale(1.02);
+    }
+
+    /* زر السلة العائم */
+    .floating-cart-btn {
+      position: fixed;
+      bottom: 90px;
+      left: 20px;
+      background-color: #e67e22;
+      color: white;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8rem;
+      box-shadow: 0 5px 15px rgba(230, 126, 34, 0.4);
+      cursor: pointer;
+      z-index: 998;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform: scale(0);
+    }
+
+    .floating-cart-btn.show {
+      transform: scale(1);
+    }
+
+    .floating-cart-btn:hover {
+      transform: scale(1.1);
+      background-color: #d35400;
+    }
+
+    .floating-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background-color: #e74c3c;
+      color: white;
+      font-size: 0.9rem;
+      font-weight: bold;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid white;
+    }
+
+    /* شريط أقسام المتجر */
     .category-nav {
       position: sticky;
       top: 45px;
       z-index: 99;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(0, 0, 0, 0.08);
       padding: 12px 10px;
       display: flex;
@@ -68,23 +159,15 @@
       box-shadow: 0 4px 10px rgba(46, 125, 50, 0.2);
     }
 
-    header {
-      background-color: #ffffff;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-      margin-bottom: 25px;
-    }
-
-    header h1 {
-      color: #2e7d32;
-      font-size: 2rem;
-    }
-
     .container {
       max-width: 1200px;
-      margin: 0 auto;
+      margin: 25px auto;
       padding: 0 15px;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* شبكة المنتجات */
@@ -99,24 +182,27 @@
       border-radius: 12px;
       overflow: hidden;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-      transition: transform 0.2s, box-shadow 0.2s, border 0.2s;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border 0.2s;
       text-align: center;
       padding-bottom: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       border: 2px solid transparent;
-      position: relative;
+      animation: fadeInUp 0.5s ease backwards;
     }
 
+    .product-card:nth-child(even) { animation-delay: 0.1s; }
+    .product-card:nth-child(odd) { animation-delay: 0.2s; }
+    
     .product-card.selected {
       border-color: #2e7d32;
       background-color: #f0fdf4;
     }
 
     .product-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      transform: translateY(-8px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
     }
 
     .product-card img {
@@ -135,7 +221,30 @@
       color: #e67e22;
       font-weight: bold;
       font-size: 1.05rem;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* أداة تحديد الكمية والوزن */
+    .qty-selector {
+      margin: 0 15px 12px;
+    }
+
+    .card-qty-select {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #2c3e50;
+      outline: none;
+    }
+
+    .card-qty-select:disabled {
+      background-color: #f1f1f1;
+      cursor: not-allowed;
+      color: #999;
     }
 
     .btn-order {
@@ -149,18 +258,14 @@
       font-weight: bold;
       width: 85%;
       margin: 0 auto;
-      transition: background-color 0.2s;
+      transition: background-color 0.2s, transform 0.1s;
     }
 
-    .btn-order:hover {
-      background-color: #1b5e20;
-    }
+    .btn-order:active { transform: scale(0.95); }
+    .btn-order:hover { background-color: #1b5e20; }
+    .btn-order.added { background-color: #e74c3c; }
 
-    .btn-order.added {
-      background-color: #7f8c8d;
-    }
-
-    /* شريط المشتريات المحجوزة السفلي */
+    /* شريط المشتريات السفلي */
     .cart-bar {
       position: fixed;
       bottom: 0;
@@ -174,8 +279,12 @@
       align-items: center;
       z-index: 999;
       border-top: 3px solid #2e7d32;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
+    .cart-bar.show { transform: translateY(0); }
+    
     .cart-info {
       font-size: 1.1rem;
       font-weight: bold;
@@ -183,6 +292,12 @@
       display: flex;
       gap: 15px;
       align-items: center;
+    }
+
+    .cart-info small {
+      font-weight: normal;
+      font-size: 0.85rem;
+      color: #777;
     }
 
     .cart-count {
@@ -207,14 +322,20 @@
       font-size: 1rem;
       font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s, transform 0.2s;
     }
 
     .btn-checkout:hover {
       background-color: #219150;
+      transform: scale(1.05);
     }
 
-    /* النافذة المنبثقة (Modal) */
+    /* نافذة المشتريات Modal */
+    @keyframes modalPop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
     .modal {
       display: none;
       position: fixed;
@@ -223,7 +344,8 @@
       top: 0;
       width: 100%;
       height: 100%;
-      background-color: rgba(0, 0, 0, 0.5);
+      background-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(3px);
       justify-content: center;
       align-items: center;
     }
@@ -236,8 +358,9 @@
       max-width: 500px;
       max-height: 85vh;
       overflow-y: auto;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
       position: relative;
+      animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .close-btn {
@@ -248,6 +371,8 @@
       cursor: pointer;
       color: #777;
     }
+
+    .close-btn:hover { color: #e74c3c; }
 
     .modal h2 {
       color: #2e7d32;
@@ -272,9 +397,12 @@
     }
 
     .cart-item-qty {
-      width: 60px;
+      width: 55px;
       padding: 5px;
       text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      outline: none;
     }
 
     .modal-total-summary {
@@ -282,7 +410,9 @@
       font-weight: bold;
       text-align: left;
       margin-bottom: 15px;
-      color: #e67e22;
+      background: #f0fdf4;
+      padding: 15px;
+      border-radius: 8px;
     }
 
     .form-group {
@@ -305,6 +435,11 @@
       font-size: 1rem;
     }
 
+    .form-group input:focus {
+      border-color: #2e7d32;
+      outline: none;
+    }
+
     .btn-submit {
       background-color: #25D366;
       color: white;
@@ -313,70 +448,87 @@
       border-radius: 6px;
       cursor: pointer;
       width: 100%;
-      font-size: 1rem;
+      font-size: 1.1rem;
       font-weight: bold;
       margin-top: 10px;
     }
 
-    .btn-submit:hover {
-      background-color: #1da851;
-    }
+    .btn-submit:hover { background-color: #1da851; }
 
     .btn-remove {
       background: #e74c3c;
       color: white;
       border: none;
-      padding: 4px 8px;
+      padding: 5px 10px;
       border-radius: 4px;
       cursor: pointer;
     }
+
+    .btn-remove:hover { background: #c0392b; }
   </style>
 </head>
 <body>
 
-  <!-- شريط التوصيل -->
   <div class="delivery-banner">
     🚚 خدمة التوصيل السريع متوفرة! اطلب الآن وسنتواصل معك فوراً
   </div>
 
-  <!-- شريط الأقسام الشفاف -->
+  <div class="header-container">
+    <div class="brand-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="site-logo">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+      <h1 class="brand-name">مِسـواك</h1>
+    </div>
+    <input type="text" id="searchInput" class="search-input" placeholder="🔍 ابحث عن منتجك هنا (طماطم، موز، دجاج، هيل...)" onkeyup="searchProducts()">
+  </div>
+
   <div class="category-nav">
     <button class="category-btn active" onclick="filterCategory('all', this)">الكل</button>
     <button class="category-btn" onclick="filterCategory('vegetables', this)">الخضار (المخضر)</button>
-    <button class="category-btn" onclick="filterCategory('spices', this)">البهارات والتوابل</button>
     <button class="category-btn" onclick="filterCategory('fruits', this)">الفواكه</button>
-    <button class="category-btn" onclick="filterCategory('meat', this)">اللحوم والدواجن</button>
+    <button class="category-btn" onclick="filterCategory('meat', this)">اللحوم والأسماك</button>
+    <button class="category-btn" onclick="filterCategory('spices', this)">البهارات والتوابل</button>
   </div>
-
-  <header>
-    <h1>سوق الخضار واللحوم والبهارات الطازجة</h1>
-  </header>
 
   <div class="container">
     <div class="products-grid" id="productsGrid">
-      <!-- سيتم توليد المنتجات هنا بواسطة JavaScript -->
+      <!-- المنتجات ستظهر هنا -->
     </div>
   </div>
 
-  <!-- شريط المشتريات السفلي -->
-  <div class="cart-bar" id="cartBar" style="display: none;">
+  <div id="floatingCartBtn" class="floating-cart-btn" onclick="openCheckoutModal()" title="عرض السلة">
+    🛒<span id="floatingBadge" class="floating-badge">0</span>
+  </div>
+
+  <div class="cart-bar" id="cartBar">
     <div class="cart-info">
       <div>🛒 العناصر: <span class="cart-count" id="cartCount">0</span></div>
-      <div>المجموع: <span class="cart-total" id="cartTotal">0 د.ع</span></div>
+      <div>المجموع <small>(مع التوصيل)</small>: <span class="cart-total" id="cartTotal">0 د.ع</span></div>
     </div>
-    <button class="btn-checkout" onclick="openCheckoutModal()">تأكيد الحجز وإرسال الطلب</button>
+    <button class="btn-checkout" onclick="openCheckoutModal()">مراجعة السلة والطلب</button>
   </div>
 
-  <!-- نافذة الحجز التفاعلية (Modal) -->
   <div id="orderModal" class="modal">
     <div class="modal-content">
       <span class="close-btn" onclick="closeOrderModal()">&times;</span>
-      <h2>قائمة المشتريات المحجوزة</h2>
+      <h2>🛒 سلة المشتريات</h2>
       
       <div class="cart-items-list" id="cartItemsList"></div>
       
       <div class="modal-total-summary">
-        الإجمالي الكلي: <span id="modalTotalSum">0 د.ع</span>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:1rem; font-weight:normal;">
+          <span>مجموع المنتجات:</span> <span id="modalSubTotal">0 د.ع</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:1rem; font-weight:normal; color:#e74c3c;">
+          <span>أجور التوصيل:</span> <span id="modalDeliveryFee">2,000 د.ع</span>
+        </div>
+        <hr style="border:0; border-top:1px dashed #ccc; margin:10px 0;">
+        <div style="display:flex; justify-content:space-between; color:#27ae60; font-size:1.2rem;">
+          <span>الإجمالي الكلي:</span> <span id="modalTotalSum">0 د.ع</span>
+        </div>
       </div>
 
       <form id="orderForm" onsubmit="sendWhatsAppOrder(event)">
@@ -399,22 +551,25 @@
 
   <script>
     const OWNER_WHATSAPP_NUMBER = "9647700000000"; 
-    let cart = [];
+    const DELIVERY_FEE = 2000; // أجور التوصيل الثابتة
+    let cart = JSON.parse(localStorage.getItem('meswakCart')) || [];
 
-    // مصفوفة قائمة الخضار (أكثر من 50 نوع)
+    // ============================================
+    // الخضروات
+    // ============================================
     const vegetablesList = [
       { id: "طماطم", name: "طماطم", price: 1000, unit: "كيلو", img: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400" },
       { id: "خيار", name: "خيار", price: 1250, unit: "كيلو", img: "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?w=400" },
       { id: "بطاطا", name: "بطاطا", price: 1000, unit: "كيلو", img: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400" },
-      { id: "بصل_أحمر", name: "بصل أحمر", price: 1000, unit: "كيلو", img: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cf?w=400" },
-      { id: "بصل_أبيض", name: "بصل أبيض", price: 1000, unit: "كيلو", img: "https://images.unsplash.com/photo-1580145032338-3f58be3472c1?w=400" },
+      { id: "بصل_أحمر", name: "بصل أحمر", price: 1000, unit: "كيلو", img: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=400" },
+      { id: "بصل_أبيض", name: "بصل أبيض", price: 1000, unit: "كيلو", img: "https://images.unsplash.com/photo-1580201092675-a0a6a6cbc0c5?w=400" },
       { id: "جزر", name: "جزر", price: 1250, unit: "كيلو", img: "https://images.unsplash.com/photo-1598170845058-12ef4a457939?w=400" },
-      { id: "باذنجان", name: "باذنجان", price: 1500, unit: "كيلو", img: "https://images.unsplash.com/photo-1628773822503-930a85838520?w=400" },
-      { id: "فلفل_أخضر", name: "فلفل أخضر", price: 1500, unit: "كيلو", img: "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=400" },
+      { id: "باذنجان", name: "باذنجان", price: 1500, unit: "كيلو", img: "https://images.unsplash.com/photo-1615486171448-4afd5d609c13?w=400" },
+      { id: "فلفل_أخضر", name: "فلفل أخضر", price: 1500, unit: "كيلو", img: "https://images.unsplash.com/photo-1601646276851-db3269b5c2a4?w=400" },
       { id: "فلفل_أحمر", name: "فلفل بارد أحمر", price: 2000, unit: "كيلو", img: "https://images.unsplash.com/photo-1526470608268-f674ce90ebd4?w=400" },
       { id: "فلفل_أصفر", name: "فلفل بارد أصفر", price: 2000, unit: "كيلو", img: "https://images.unsplash.com/photo-1590240941865-c3f2dbe7d057?w=400" },
       { id: "فلفل_حار", name: "فلفل أخضر حار", price: 1500, unit: "كيلو", img: "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?w=400" },
-      { id: "ثوم", name: "ثوم طازج", price: 3000, unit: "كيلو", img: "https://images.unsplash.com/photo-1584270354949-c26b0d5b4a0c?w=400" },
+      { id: "ثوم", name: "ثوم طازج", price: 3000, unit: "كيلو", img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400" },
       { id: "كوسة", name: "كوسة (شجر)", price: 1500, unit: "كيلو", img: "https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=400" },
       { id: "بروكلي", name: "بروكلي", price: 2500, unit: "كيلو", img: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=400" },
       { id: "قرنابيط", name: "قرنابيط (زهرة)", price: 1750, unit: "قطعة", img: "https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?w=400" },
@@ -445,7 +600,7 @@
       { id: "كركم_طازج", name: "كركم جذور طازج", price: 4500, unit: "كيلو", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
       { id: "كراث", name: "كراث", price: 750, unit: "باقة", img: "https://images.unsplash.com/photo-1604172422774-884d642876c1?w=400" },
       { id: "روكا", name: "أوراق الروكا", price: 750, unit: "باقة", img: "https://images.unsplash.com/photo-1515471209610-e3f1532454b3?w=400" },
-      { id: "زعتر_ أخضر", name: "زعتر بري أخضر", price: 1000, unit: "باقة", img: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400" },
+      { id: "زعتر_أخضر", name: "زعتر بري أخضر", price: 1000, unit: "باقة", img: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400" },
       { id: "ميرمية", name: "ميرمية طازجة", price: 1000, unit: "باقة", img: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400" },
       { id: "ريحان", name: "ريحان طازج", price: 750, unit: "باقة", img: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400" },
       { id: "روزباري", name: "إكليل الجبل (روزماير)", price: 1250, unit: "باقة", img: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400" },
@@ -457,260 +612,365 @@
       { id: "خيار_مخلل_صغير", name: "خيار بيبي طازج", price: 1750, unit: "كيلو", img: "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?w=400" }
     ];
 
-    // مصفوفة قائمة البهارات (أكثر من 50 نوع)
+    // ============================================
+    // الفواكه
+    // ============================================
+    const fruitsList = [
+      { id: "f1", name: "موز إكوادوري", price: 1500, unit: "كيلو", img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&h=300" },
+      { id: "f2", name: "تفاح أحمر سكري", price: 2000, unit: "كيلو", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&h=300" },
+      { id: "f3", name: "تفاح أخضر (جراني)", price: 2250, unit: "كيلو", img: "https://dnc-factory.com/wp-content/uploads/2023/02/green-apples.jpg" },
+      { id: "f4", name: "تفاح أصفر", price: 2000, unit: "كيلو", img: "https://portal.elsupplier.com/backend/public/storage/products/1628806565.jpeg" },
+      { id: "f5", name: "برتقال عصير", price: 1500, unit: "كيلو", img: "https://tse2.mm.bing.net/th/id/OIP.O91wF6EmXMtgSGnWxwIRPAHaEc?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+      { id: "f6", name: "برتقال أبو صرة", price: 1750, unit: "كيلو", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgCdJRVzsIPQ1GaQeOYupn_XJB15twahT1WcZoKnQCxa6j2z_QSMYBVuBf6aQLLQBasqBKvYwsRCRt_nbcUwaD-13oXPk5HuugH_xD1NPEdV8eWBnISQoijonFNuk_SH9cDGQ_FBq6tSbY/s1600/NavelOranges-1.jpg" },
+      { id: "f7", name: "ليمون أصفر", price: 2000, unit: "كيلو", img: "https://img.freepik.com/premium-photo/lemon-background-seamless_919652-11736.jpg" },
+      { id: "f8", name: "يوسفي (لالنكي)", price: 1500, unit: "كيلو", img: "https://minnetonkaorchards.com/wp-content/uploads/2022/09/Honey-3-960x640.jpg" },
+      { id: "f9", name: "عنب أخضر", price: 2500, unit: "كيلو", img: "https://www.albawaba.com/sites/default/files/styles/default/public/im_new/nadin.dabbas/%D8%A7%D9%84%D8%B9%D9%86%D8%A8%20%D8%A7%D9%84%D8%A3%D8%AE%D8%B6%D8%B1_0.jpg?itok=WL4Dq1d5" },
+      { id: "f10", name: "عنب أحمر", price: 2500, unit: "كيلو", img: "https://ardillanet.com/wp-content/uploads/2022/10/%D8%A7%D9%84%D8%B9%D9%86%D8%A8-%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%B1-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D9%85.jpeg" },
+      { id: "f11", name: "عنب أسود", price: 3000, unit: "كيلو", img: "https://tse3.mm.bing.net/th/id/OIP.ER-fnDMwa567iVYyetI1lgHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+      { id: "f12", name: "رقي (بطيخ أحمر)", price: 750, unit: "كيلو", img: "https://th.bing.com/th/id/R.051d65eb6a3ed3e8f9efafc0dcb02cdf?rik=6%2b7D9wF%2bz5UqsA&pid=ImgRaw&r=0" },
+      { id: "f13", name: "بطيخ أصفر (شمام)", price: 1000, unit: "كيلو", img: "https://images.unsplash.com/photo-1571575173700-afb9492e6a50?auto=format&fit=crop&w=400&h=300" },
+      { id: "f14", name: "فراولة", price: 3000, unit: "سلة", img: "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=400&h=300" },
+      { id: "f15", name: "مانجو مصري", price: 3500, unit: "كيلو", img: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=400&h=300" },
+      { id: "f16", name: "خوخ", price: 2000, unit: "كيلو", img: "https://tse1.mm.bing.net/th/id/OIP.D5i_eKZqBqoAPXX8tzf3qAHaEJ?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+      { id: "f17", name: "كيوي", price: 3000, unit: "كيلو", img: "https://gate.ahram.org.eg/Media/News/2021/12/3/19_2021-637741365229485205-948.jpg" },
+      { id: "f18", name: "رمان أحمر", price: 1750, unit: "كيلو", img: "https://tse3.mm.bing.net/th/id/OIP.76XYMeXkjgkTS21Eqz5dYQHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+      { id: "f19", name: "عرموط (كمثرى)", price: 2500, unit: "كيلو", img: "https://www.atyabtabkha.com/tachyon/sites/2/2023/02/pears-fruits-copy.jpg?fit=1024%2C630" },
+      { id: "f20", name: "مشمش", price: 2500, unit: "كيلو", img: "https://www.albawaba.com/sites/default/files/styles/default/public/2020-05/%D9%85%D8%B4%D9%85%D8%B4.jpg?itok=32zCgxw2" },
+      { id: "f21", name: "كرز أحمر", price: 4000, unit: "كيلو", img: "https://images.unsplash.com/photo-1528820600606-0ef5600cbfee?auto=format&fit=crop&w=400&h=300" },
+      { id: "f22", name: "تين طازج", price: 3000, unit: "كيلو", img: "https://doctor-offers.com/wp-content/uploads/2024/06/ne-yagoda-i-ne-frukt-chem-polezen-inzhir.jpg_1925721285.jpg" },
+      { id: "f23", name: "أناناس", price: 3500, unit: "قطعة", img: "https://tse3.mm.bing.net/th/id/OIP.50IbjIAaJjG4GAI9nFS3sAHaEn?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+      { id: "f24", name: "بابايا", price: 4000, unit: "كيلو", img: "https://shopfreshway.com/wp-content/uploads/2020/05/PAPAYA-KG.jpg" },
+      { id: "f27", name: "أفوكادو", price: 5000, unit: "كيلو", img: "https://www.mosoah.com/wp-content/uploads/2019/12/%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%B9%D9%86-%D9%81%D9%88%D8%A7%D8%A6%D8%AF-%D8%A7%D9%84%D8%A3%D9%81%D9%88%D9%83%D8%A7%D8%AF%D9%88.jpg" },
+      { id: "f28", name: "توت أسود", price: 4000, unit: "سلة", img: "https://th.bing.com/th/id/R.bb486cdaba8ca925c4a85e24d863024b?rik=l29zYpTOVeyoBw&pid=ImgRaw&r=0" },
+      { id: "f30", name: "تمر برحي طازج", price: 3000, unit: "كيلو", img: "https://i.pinimg.com/736x/77/f6/24/77f62449c54e1ab604951d1d7b1861c9.jpg" },
+      { id: "f31", name: "جوز هند طازج", price: 2000, unit: "قطعة", img: "https://regeem.com/wp-content/uploads/2023/02/%D8%AC%D9%88%D8%B2-%D8%A7%D9%84%D9%87%D9%86%D8%AF-3.webp" },
+      { id: "f32", name: "دراجون فروت", price: 6000, unit: "حبة", img: "https://aboutmsr.com/wp-content/uploads/2024/11/dragon-fruit-101-1440x810-1.jpg" }
+    ];
+
+    // ============================================
+    // اللحوم والأسماك
+    // ============================================
+    const meatList = [
+      { id: "m1", name: "دجاج كامل طازج", price: 4500, unit: "قطعة", img: "https://images.unsplash.com/photo-1587593810167-a84920ea0781?auto=format&fit=crop&w=400&h=300" },
+      { id: "m2", name: "صدر دجاج صافي", price: 6000, unit: "كيلو", img: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=400&h=300" },
+      { id: "m3", name: "لحم غنم طازج بالعظم", price: 18000, unit: "كيلو", img: "https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=400&h=300" },
+      { id: "m4", name: "لحم غنم هبر (صافي)", price: 22000, unit: "كيلو", img: "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=400&h=300" },
+      { id: "m5", name: "لحم عجل مفروم", price: 16000, unit: "كيلو", img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&h=300" },
+      { id: "m6", name: "سمك كارب طازج", price: 6500, unit: "كيلو", img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&h=300" },
+      { id: "m7", name: "ستيك لحم بقر", price: 20000, unit: "كيلو", img: "https://images.unsplash.com/photo-1606851185514-067ab203362a?auto=format&fit=crop&w=400&h=300" }
+    ];
+
+    // ============================================
+    // التوابل والبهارات
+    // ============================================
     const spicesList = [
-      { id: "فلفل_أسود_مطحون", name: "فلفل أسود مطحون", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "فلفل_أسود_حب", name: "فلفل أسود حب كامل", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "كمون_ناعم", name: "كمون مطحون", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "كمون_حب", name: "كمون حب", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "كركم_مطحون", name: "كركم مطحون", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "بهارات_مشكلة", name: "بهارات مشكلة (سبع بهارات)", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "كاري_هندي", name: "كاري هندي حار/بارد", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=400" },
-      { id: "بابريكا_حلوة", name: "بابريكا حلوة مطحونة", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بابريكا_مدخنة", name: "بابريكا مدخنة", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بابريكا_حارة", name: "فلفل أحمر حار مطحون", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "كزبرة_مطحونة", name: "كزبرة جافة مطحونة", price: 1250, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "كزبرة_حب", name: "كزبرة حب", price: 1250, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "دارسين_مطحون", name: "قرفة مطحونة (دارسين)", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "دارسين_اعواد", name: "قرفة أعواد (دارسين عود)", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "هيل_مطحون", name: "هيل ناعم ممتاز", price: 7000, unit: "100غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "هيل_حب", name: "هيل حب كامل (درجة أولى)", price: 8000, unit: "100غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "قرنفل_مطحون", name: "مسمار / قرنفل مطحون", price: 3000, unit: "100غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "قرنفل_حب", name: "قرنفل حب (مسمار)", price: 3000, unit: "100غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "زنجبيل_مطحون", name: "زنجبيل مجفف مطحون", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "ثوم_بودرة", name: "ثوم مجفف بودرة", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "بصل_بودرة", name: "بصل مجفف بودرة", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "زافران", name: "زعفران أصلي نقي", price: 5000, unit: "1غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "شومر_مطحون", name: "شومر مطحون (شمار)", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "يانسون_حب", name: "يانسون حب", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "يانسون_نجمي", name: "يانسون نجمي (نجمة الأرض)", price: 2500, unit: "100غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "حبة_البركة", name: "الحبة السوداء (حبة البركة)", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "سمسم_محمص", name: "سمسم محمص", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "سمسم_ابيض", name: "سمسم أبيض نيء", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "سماق_أحمر", name: "سماق بلدي أحمر", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "زعتر_أحمر", name: "زعتر خليط أحمر بالسمسم", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "زعتر_اخضر_ناشف", name: "زعتر أخضر مجفف مطحون", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "روزباري_مجفف", name: "إكليل الجبل مجفف (روزمايري)", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "أوريغانو", name: "أوريغانو مجفف (أعشاب بيتزا)", price: 2000, unit: "100غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "ريحان_مجفف", name: "ريحان مجفف مطحون", price: 1750, unit: "100غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "نعناع_مجفف", name: "نعناع مجفف ناعم", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "ورق_غار", name: "ورق غار مجفف (رند)", price: 1250, unit: "عبوة", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
-      { id: "جوزة_الطيب", name: "جوزة الطيب حب", price: 2500, unit: "50غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "خردل_مطحون", name: "خردل اصفر مطحون", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "خردل_حب", name: "حبوب الخردل الأصفر", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "حلبة_مطحونة", name: "حلبة مطحونة", price: 1250, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "حلبة_حب", name: "حلبة حب", price: 1250, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "لومي_أسود_مطحون", name: "نومي بصرة مطحون (ليمون أسود)", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "لومي_أسود_كامل", name: "نومي بصرة عدل (ليمون مجفف)", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" },
-      { id: "لومي_أصفر", name: "ليمون مجفف أصفر", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "بهارات_دجاج", name: "بهارات دجاج خاصة", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بهارات_لحم", name: "بهارات لحم وجلاية", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بهارات_سمك", name: "بهارات سمك وكاري خفيف", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بهارات_كبسة", name: "خلطة بهارات الكبسة والرز", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بهارات_برياني", name: "خلطة بهارات البرياني الهندسي", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بهارات_شاورما", name: "بهارات شاورما دجاج/لحم", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بهارات_برغر", name: "بهارات برغر وهمبرغر", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "بهارات_مكسيكية", name: "خلطة فاهيتا وتاكو مكسيكية", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400" },
-      { id: "ملح_هيمالايا", name: "ملح الهيمالايا الوردي الناعم", price: 2000, unit: "500غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" },
-      { id: "ملح_ثوم", name: "ملح متبل بالثوم والأعشاب", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400" }
+      { id: "فلفل_أسود_مطحون", name: "فلفل أسود مطحون", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&h=300" },
+      { id: "فلفل_أسود_حب", name: "فلفل أسود حب كامل", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&h=300" },
+      { id: "كمون_ناعم", name: "كمون مطحون", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300" },
+      { id: "كمون_حب", name: "كمون حب", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&h=300" },
+      { id: "كركم_مطحون", name: "كركم مطحون", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&h=300" },
+      { id: "بهارات_مشكلة", name: "بهارات مشكلة (سبع بهارات)", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=400&h=300" },
+      { id: "كاري_هندي", name: "كاري هندي حار/بارد", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&h=300" },
+      { id: "بابريكا_حلوة", name: "بابريكا حلوة مطحونة", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1532336414038-cb161a2082bd?auto=format&fit=crop&w=400&h=300" },
+      { id: "بابريكا_مدخنة", name: "بابريكا مدخنة", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1532336414038-cb161a2082bd?auto=format&fit=crop&w=400&h=300" },
+      { id: "بابريكا_حارة", name: "فلفل أحمر حار مطحون", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300" },
+      { id: "كزبرة_مطحونة", name: "كزبرة جافة مطحونة", price: 1250, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&h=300" },
+      { id: "كزبرة_حب", name: "كزبرة حب", price: 1250, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&h=300" },
+      { id: "دارسين_مطحون", name: "قرفة مطحونة (دارسين)", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1550131804-d515a0c30ba6?auto=format&fit=crop&w=400&h=300" },
+      { id: "دارسين_اعواد", name: "قرفة أعواد (دارسين عود)", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1550131804-d515a0c30ba6?auto=format&fit=crop&w=400&h=300" },
+      { id: "هيل_مطحون", name: "هيل ناعم ممتاز", price: 7000, unit: "100غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&h=300&rect=0,0,1000,1000" },
+      { id: "هيل_حب", name: "هيل حب كامل (درجة أولى)", price: 8000, unit: "100غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&h=300&rect=0,0,1000,1000" },
+      { id: "قرنفل_مطحون", name: "مسمار / قرنفل مطحون", price: 3000, unit: "100غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300&rect=100,100,800,800" },
+      { id: "قرنفل_حب", name: "قرنفل حب (مسمار)", price: 3000, unit: "100غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300&rect=100,100,800,800" },
+      { id: "زنجبيل_مطحون", name: "زنجبيل مجفف مطحون", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&h=300" },
+      { id: "ثوم_بودرة", name: "ثوم مجفف بودرة", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&h=300" },
+      { id: "بصل_بودرة", name: "بصل مجفف بودرة", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&h=300" },
+      { id: "زافران", name: "زعفران أصلي نقي", price: 5000, unit: "1غرام", img: "https://images.unsplash.com/photo-1624462966581-bc5633ed4f11?auto=format&fit=crop&w=400&h=300" },
+      { id: "شومر_مطحون", name: "شومر مطحون (شمار)", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&h=300&rect=50,50,600,600" },
+      { id: "يانسون_حب", name: "يانسون حب", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1532336414038-cb161a2082bd?auto=format&fit=crop&w=400&h=300&rect=20,20,500,500" },
+      { id: "يانسون_نجمي", name: "يانسون نجمي (نجمة الأرض)", price: 2500, unit: "100غرام", img: "https://images.unsplash.com/photo-1532336414038-cb161a2082bd?auto=format&fit=crop&w=400&h=300&rect=20,20,500,500" },
+      { id: "حبة_البركة", name: "الحبة السوداء (حبة البركة)", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=400&h=300&rect=0,100,700,700" },
+      { id: "سمسم_محمص", name: "سمسم محمص", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300&rect=0,200,600,600" },
+      { id: "سمسم_ابيض", name: "سمسم أبيض نيء", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&h=300&rect=300,300,500,500" },
+      { id: "سماق_أحمر", name: "سماق بلدي أحمر", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&h=300&rect=200,0,800,800" },
+      { id: "زعتر_أحمر", name: "زعتر خليط أحمر بالسمسم", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300" },
+      { id: "زعتر_اخضر_ناشف", name: "زعتر أخضر مجفف مطحون", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1624462966581-bc5633ed4f11?auto=format&fit=crop&w=400&h=300&rect=100,50,700,700" },
+      { id: "روزباري_مجفف", name: "إكليل الجبل مجفف (روزمايري)", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1550131804-d515a0c30ba6?auto=format&fit=crop&w=400&h=300&rect=0,0,500,500" },
+      { id: "أوريغانو", name: "أوريغانو مجفف (أعشاب بيتزا)", price: 2000, unit: "100غرام", img: "https://images.unsplash.com/photo-1532336414038-cb161a2082bd?auto=format&fit=crop&w=400&h=300&rect=150,150,600,600" },
+      { id: "ريحان_مجفف", name: "ريحان مجفف مطحون", price: 1750, unit: "100غرام", img: "https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=400&h=300&rect=100,0,600,600" },
+      { id: "نعناع_مجفف", name: "نعناع مجفف ناعم", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&h=300&rect=0,150,600,600" },
+      { id: "ورق_غار", name: "ورق غار مجفف (رند)", price: 1250, unit: "عبوة", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&h=300&rect=0,0,900,900" },
+      { id: "جوزة_الطيب", name: "جوزة الطيب حب", price: 2500, unit: "50غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300&rect=50,0,500,500" },
+      { id: "خردل_مطحون", name: "خردل اصفر مطحون", price: 1750, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&h=300&rect=400,0,600,600" },
+      { id: "خردل_حب", name: "حبوب الخردل الأصفر", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&h=300&rect=400,0,600,600" },
+      { id: "حلبة_مطحونة", name: "حلبة مطحونة", price: 1250, unit: "250غرام", img: "https://images.unsplash.com/photo-1624462966581-bc5633ed4f11?auto=format&fit=crop&w=400&h=300&rect=0,200,600,600" },
+      { id: "حلبة_حب", name: "حلبة حب", price: 1250, unit: "250غرام", img: "https://images.unsplash.com/photo-1624462966581-bc5633ed4f11?auto=format&fit=crop&w=400&h=300&rect=0,200,600,600" },
+      { id: "لومي_أسود_مطحون", name: "نومي بصرة مطحون (ليمون أسود)", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1532336414038-cb161a2082bd?auto=format&fit=crop&w=400&h=300&rect=300,100,500,500" },
+      { id: "لومي_أسود_كامل", name: "نومي بصرة عدل (ليمون مجفف)", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1532336414038-cb161a2082bd?auto=format&fit=crop&w=400&h=300&rect=300,100,500,500" },
+      { id: "لومي_أصفر", name: "ليمون مجفف أصفر", price: 1500, unit: "250غرام", img: "https://images.unsplash.com/photo-1532336414038-cb161a2082bd?auto=format&fit=crop&w=400&h=300&rect=300,100,500,500" },
+      { id: "بهارات_دجاج", name: "بهارات دجاج خاصة", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300" },
+      { id: "بهارات_لحم", name: "بهارات لحم وجلاية", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300" },
+      { id: "بهارات_سمك", name: "بهارات سمك وكاري خفيف", price: 2250, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300" },
+      { id: "بهارات_كبسة", name: "خلطة بهارات الكبسة والرز", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&h=300&rect=150,150,600,600" },
+      { id: "بهارات_برياني", name: "خلطة بهارات البرياني الهندسي", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=400&h=300&rect=250,250,500,500" },
+      { id: "بهارات_شاورما", name: "بهارات شاورما دجاج/لحم", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300&rect=300,300,500,500" },
+      { id: "بهارات_برغر", name: "بهارات برغر وهمبرغر", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300" },
+      { id: "بهارات_مكسيكية", name: "خلطة فاهيتا وتاكو مكسيكية", price: 2500, unit: "250غرام", img: "https://images.unsplash.com/photo-1509358271058-acd01cc9386a?auto=format&fit=crop&w=400&h=300" },
+      { id: "ملح_هيمالايا", name: "ملح الهيمالايا الوردي الناعم", price: 2000, unit: "500غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&h=300" },
+      { id: "ملح_ثوم", name: "ملح متبل بالثوم والأعشاب", price: 2000, unit: "250غرام", img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&h=300" }
     ];
 
-    // عناصر الفواكه واللحوم الإضافية للشمولية
-    const fruitsAndMeatList = [
-      { id: "تفاح_أحمر", category: "fruits", name: "تفاح أحمر", price: 2000, unit: "كيلو", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400" },
-      { id: "موز", category: "fruits", name: "موز", price: 1500, unit: "كيلو", img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400" },
-      { id: "برتقال", category: "fruits", name: "برتقال", price: 1750, unit: "كيلو", img: "https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?w=400" },
-      { id: "دجاج_طازج", category: "meat", name: "دجاج طازج كامل", price: 4500, unit: "قطعة", img: "https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=400" },
-      { id: "لحم_غنم", category: "meat", name: "لحم غنم طازج", price: 18000, unit: "كيلو", img: "https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=400" },
-      { id: "لحم_بقر", category: "meat", name: "لحم بقر (مفروم/مكعبات)", price: 15000, unit: "كيلو", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400" }
-    ];
+    // حفظ السلة
+    function saveCartToLocal() { localStorage.setItem('meswakCart', JSON.stringify(cart)); }
 
-    // بناء شبكة المنتجات تلقائياً عند فتح الصفحة
+    // بناء الواجهة
     function renderProducts() {
       const grid = document.getElementById('productsGrid');
       let html = '';
-
-      vegetablesList.forEach(item => {
-        html += createProductCardHtml(item, 'vegetables');
-      });
-
-      spicesList.forEach(item => {
-        html += createProductCardHtml(item, 'spices');
-      });
-
-      fruitsAndMeatList.forEach(item => {
-        html += createProductCardHtml(item, item.category);
-      });
-
+      vegetablesList.forEach(item => html += createCard(item, 'vegetables'));
+      fruitsList.forEach(item => html += createCard(item, 'fruits'));
+      meatList.forEach(item => html += createCard(item, 'meat'));
+      spicesList.forEach(item => html += createCard(item, 'spices'));
       grid.innerHTML = html;
+      updateCartBar();
     }
 
-    function createProductCardHtml(item, category) {
+    // بناء بطاقة المنتج مع قائمة تحديد الكمية (نصف كيلو، كيلو، إلخ)
+    function createCard(item, category) {
       const formattedPrice = item.price.toLocaleString('ar-IQ') + ' د.ع';
+      const cartItem = cart.find(cItem => cItem.id === item.id);
+      const isInCart = !!cartItem;
+      const currentQty = cartItem ? cartItem.qty : 1;
+      
+      const cardClass = isInCart ? "product-card selected" : "product-card";
+      const btnClass = isInCart ? "btn-order added" : "btn-order";
+      const btnText = isInCart ? "تم التحديد ✔️ (إلغاء)" : "إضافة للسلة";
+
+      let optionsHtml = '';
+      if(item.unit === 'كيلو') {
+        const weights = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 10];
+        weights.forEach(w => {
+          let label = w + ' كيلو';
+          if(w === 0.5) label = 'نصف كيلو';
+          else if(w === 1.5) label = 'كيلو ونصف';
+          const sel = (w === currentQty) ? 'selected' : '';
+          optionsHtml += `<option value="${w}" ${sel}>${label}</option>`;
+        });
+      } else {
+        const counts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        counts.forEach(c => {
+          const sel = (c === currentQty) ? 'selected' : '';
+          optionsHtml += `<option value="${c}" ${sel}>${c} ${item.unit}</option>`;
+        });
+      }
+
       return `
-        <div class="product-card" data-category="${category}" id="prod-${item.id}">
+        <div class="${cardClass}" data-category="${category}" id="prod-${item.id}">
           <img src="${item.img}" alt="${item.name}" loading="lazy">
           <h3 class="product-title">${item.name}</h3>
           <p class="product-price">${formattedPrice} / ${item.unit}</p>
-          <button class="btn-order" onclick="toggleCart('${item.id}', '${item.name}', ${item.price}, '${item.unit}')">حجز الآن</button>
+          
+          <div class="qty-selector">
+            <select id="qty-${item.id}" class="card-qty-select" ${isInCart ? 'disabled' : ''}>
+              ${optionsHtml}
+            </select>
+          </div>
+
+          <button class="${btnClass}" onclick="toggleCart('${item.id}', '${item.name}', ${item.price}, '${item.unit}')">${btnText}</button>
         </div>
       `;
     }
 
-    function filterCategory(category, buttonElement) {
+    // البحث
+    function searchProducts() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const allCards = document.querySelectorAll('.product-card');
       const buttons = document.querySelectorAll('.category-btn');
+      if (query !== "") {
+        buttons.forEach(btn => btn.classList.remove('active'));
+        document.querySelector('.category-btn[onclick*="all"]').classList.add('active');
+      }
+      allCards.forEach(card => {
+        const title = card.querySelector('.product-title').innerText.toLowerCase();
+        card.style.display = title.includes(query) ? 'flex' : 'none';
+      });
+    }
 
+    // فلترة الأقسام
+    function filterCategory(category, btnElement) {
+      document.getElementById('searchInput').value = ""; 
+      const allCards = document.querySelectorAll('.product-card');
+      const buttons = document.querySelectorAll('.category-btn');
       buttons.forEach(btn => btn.classList.remove('active'));
-      buttonElement.classList.add('active');
-
+      btnElement.classList.add('active');
       allCards.forEach(card => {
         if (category === 'all' || card.getAttribute('data-category') === category) {
           card.style.display = 'flex';
+          card.style.animation = 'none'; card.offsetHeight; card.style.animation = 'fadeInUp 0.4s ease backwards';
         } else {
           card.style.display = 'none';
         }
       });
     }
 
+    // زر التحديد وإلغاء التحديد
     function toggleCart(id, name, price, unit) {
       const card = document.getElementById(`prod-${id}`);
       const btn = card.querySelector('.btn-order');
+      const select = document.getElementById(`qty-${id}`);
       const index = cart.findIndex(item => item.id === id);
 
       if (index === -1) {
-        cart.push({ id, name, price, unit, qty: 1 });
-        card.classList.add('selected');
-        btn.classList.add('added');
-        btn.innerText = 'تم التحديد ✔️';
+        const qty = parseFloat(select.value); // أخذ القيمة (نصف كيلو، كيلو...)
+        cart.push({ id, name, price, unit, qty: qty });
+        card.classList.add('selected'); 
+        btn.classList.add('added'); 
+        btn.innerText = 'تم التحديد ✔️ (إلغاء)';
+        select.disabled = true;
       } else {
         cart.splice(index, 1);
-        card.classList.remove('selected');
-        btn.classList.remove('added');
-        btn.innerText = 'حجز الآن';
+        card.classList.remove('selected'); 
+        btn.classList.remove('added'); 
+        btn.innerText = 'إضافة للسلة';
+        select.disabled = false;
       }
-
+      saveCartToLocal(); 
       updateCartBar();
     }
 
-    function calculateTotalSum() {
-      return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    // حساب مجموع المنتجات فقط
+    function calculateTotalSum() { 
+      return cart.reduce((sum, item) => sum + (item.price * item.qty), 0); 
     }
 
+    // تحديث الأشرطة السفلية
     function updateCartBar() {
+      const count = cart.length;
+      document.getElementById('cartCount').innerText = count;
+      document.getElementById('floatingBadge').innerText = count;
+      
+      const subtotal = calculateTotalSum();
+      const grandTotal = subtotal > 0 ? subtotal + DELIVERY_FEE : 0; // إضافة التوصيل فقط إذا توفرت منتجات
+      document.getElementById('cartTotal').innerText = grandTotal.toLocaleString('ar-IQ') + ' د.ع';
+
       const cartBar = document.getElementById('cartBar');
-      const cartCount = document.getElementById('cartCount');
-      const cartTotal = document.getElementById('cartTotal');
+      const floatingBtn = document.getElementById('floatingCartBtn');
 
-      cartCount.innerText = cart.length;
-      const totalSum = calculateTotalSum();
-      cartTotal.innerText = totalSum.toLocaleString('ar-IQ') + ' د.ع';
-
-      if (cart.length > 0) {
-        cartBar.style.display = 'flex';
+      if (count > 0) {
+        cartBar.classList.add('show'); floatingBtn.classList.add('show');
       } else {
-        cartBar.style.display = 'none';
+        cartBar.classList.remove('show'); floatingBtn.classList.remove('show');
       }
     }
 
+    // فتح السلة والمراجعة
     function openCheckoutModal() {
       const listContainer = document.getElementById('cartItemsList');
-      const modalTotalSum = document.getElementById('modalTotalSum');
       listContainer.innerHTML = '';
 
-      cart.forEach((item, index) => {
-        const itemTotalPrice = (item.price * item.qty).toLocaleString('ar-IQ');
-        const row = document.createElement('div');
-        row.className = 'cart-item-row';
-        row.innerHTML = `
-          <div>
-            <strong>${item.name}</strong><br>
-            <small style="color:#777;">${item.price.toLocaleString('ar-IQ')} د.ع / ${item.unit}</small>
-          </div>
-          <div>
-            <input type="number" class="cart-item-qty" min="1" value="${item.qty}" onchange="updateQty(${index}, this.value)">
-            <span style="font-weight:bold; font-size:0.9rem; margin:0 5px;">${itemTotalPrice} د.ع</span>
-            <button type="button" class="btn-remove" onclick="removeItem(${index})">❌</button>
-          </div>
-        `;
-        listContainer.appendChild(row);
-      });
+      if (cart.length === 0) {
+        listContainer.innerHTML = '<p style="text-align:center; color:#777;">السلة فارغة حالياً.</p>';
+        document.getElementById('modalSubTotal').innerText = '0 د.ع';
+        document.getElementById('modalTotalSum').innerText = '0 د.ع';
+      } else {
+        cart.forEach((item, index) => {
+          const itemTotalPrice = (item.price * item.qty).toLocaleString('ar-IQ');
+          const step = item.unit === 'كيلو' ? '0.5' : '1'; // خطوة الزيادة نصف كيلو أو 1
+          
+          let qtyLabel = item.qty + ' ' + item.unit;
+          if(item.unit === 'كيلو' && item.qty === 0.5) qtyLabel = 'نصف كيلو';
+          else if(item.unit === 'كيلو' && item.qty === 1.5) qtyLabel = 'كيلو ونصف';
 
-      modalTotalSum.innerText = calculateTotalSum().toLocaleString('ar-IQ') + ' د.ع';
+          const row = document.createElement('div');
+          row.className = 'cart-item-row';
+          row.innerHTML = `
+            <div><strong>${item.name}</strong><br><small style="color:#777;">${item.price.toLocaleString('ar-IQ')} د.ع / ${item.unit}</small></div>
+            <div style="display:flex; align-items:center;">
+              <input type="number" class="cart-item-qty" min="0.5" step="${step}" value="${item.qty}" onchange="updateQty(${index}, this.value)">
+              <span style="font-weight:bold; font-size:0.9rem; margin:0 10px; width:70px; display:inline-block; text-align:left;">${itemTotalPrice}</span>
+              <button type="button" class="btn-remove" onclick="removeItem(${index})" title="إلغاء التحديد">❌</button>
+            </div>
+          `;
+          listContainer.appendChild(row);
+        });
+
+        const subtotal = calculateTotalSum();
+        const grandTotal = subtotal + DELIVERY_FEE;
+        
+        document.getElementById('modalSubTotal').innerText = subtotal.toLocaleString('ar-IQ') + ' د.ع';
+        document.getElementById('modalTotalSum').innerText = grandTotal.toLocaleString('ar-IQ') + ' د.ع';
+      }
+      
       document.getElementById('orderModal').style.display = 'flex';
     }
 
+    // تعديل الكمية من داخل السلة
     function updateQty(index, value) {
-      const parsedVal = parseInt(value);
+      const parsedVal = parseFloat(value);
       if (parsedVal > 0) {
-        cart[index].qty = parsedVal;
-        updateCartBar();
-        openCheckoutModal();
+        cart[index].qty = parsedVal; 
+        saveCartToLocal(); 
+        updateCartBar(); 
+        openCheckoutModal(); // لتحديث الأسعار فوراً
+
+        // تحديث القائمة المنسدلة في الخلفية إذا كانت موجودة
+        const id = cart[index].id;
+        const select = document.getElementById(`qty-${id}`);
+        if(select) select.value = parsedVal;
       }
     }
 
+    // حذف منتج
     function removeItem(index) {
       const id = cart[index].id;
       const card = document.getElementById(`prod-${id}`);
       if(card) {
         const btn = card.querySelector('.btn-order');
-        card.classList.remove('selected');
-        btn.classList.remove('added');
-        btn.innerText = 'حجز الآن';
+        const select = document.getElementById(`qty-${id}`);
+        card.classList.remove('selected'); 
+        btn.classList.remove('added'); 
+        btn.innerText = 'إضافة للسلة';
+        if(select) select.disabled = false;
       }
-      cart.splice(index, 1);
+      cart.splice(index, 1); 
+      saveCartToLocal(); 
       updateCartBar();
-      if (cart.length === 0) {
-        closeOrderModal();
-      } else {
-        openCheckoutModal();
-      }
+      cart.length === 0 ? closeOrderModal() : openCheckoutModal();
     }
 
-    function closeOrderModal() {
-      document.getElementById('orderModal').style.display = 'none';
-    }
+    function closeOrderModal() { document.getElementById('orderModal').style.display = 'none'; }
 
+    // إرسال الطلب مع أجور التوصيل عبر واتساب
     function sendWhatsAppOrder(event) {
       event.preventDefault();
+      if (cart.length === 0) return alert("السلة فارغة!");
 
       const name = document.getElementById('customerName').value;
       const phone = document.getElementById('customerPhone').value;
       const address = document.getElementById('customerAddress').value;
-      const totalSumFormatted = calculateTotalSum().toLocaleString('ar-IQ') + ' د.ع';
+      
+      const subtotal = calculateTotalSum();
+      const grandTotal = subtotal + DELIVERY_FEE;
 
       let itemsText = "";
       cart.forEach((item, idx) => {
-        const itemTotal = (item.price * item.qty).toLocaleString('ar-IQ');
-        itemsText += `${idx + 1}. *${item.name}* - الكمية: ${item.qty} ${item.unit} (الإجمالي: ${itemTotal} د.ع)\n`;
+        let qtyText = item.qty + ' ' + item.unit;
+        if(item.unit === 'كيلو' && item.qty === 0.5) qtyText = 'نصف كيلو';
+        else if(item.unit === 'كيلو' && item.qty === 1.5) qtyText = 'كيلو ونصف';
+        
+        itemsText += `${idx + 1}. *${item.name}* - الكمية: ${qtyText} (${(item.price * item.qty).toLocaleString('ar-IQ')} د.ع)\n`;
       });
 
-      const messageText = `مرحباً، أود حجز الطلبات التالية من المتجر:\n\n` +
-                          `🛒 *قائمة الطلبات المحددة (${cart.length}):*\n` +
-                          `${itemsText}\n` +
-                          `💰 *المجموع الكلي للطلب:* ${totalSumFormatted}\n` +
-                          `--------------------\n` +
-                          `👤 *اسم الزبون:* ${name}\n` +
-                          `📞 *رقم الهاتف:* ${phone}\n` +
-                          `📍 *العنوان:* ${address}`;
-
-      const encodedMessage = encodeURIComponent(messageText);
-      const whatsappUrl = `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodedMessage}`;
+      const messageText = `مرحباً، أود حجز الطلبات التالية من متجر مسواك:\n\n🛒 *الطلبات المحددة (${cart.length}):*\n${itemsText}\n💰 *مجموع الطلبات:* ${subtotal.toLocaleString('ar-IQ')} د.ع\n🚚 *أجور التوصيل:* 2,000 د.ع\n--------------------\n💵 *الإجمالي الكلي:* ${grandTotal.toLocaleString('ar-IQ')} د.ع\n\n👤 *الاسم:* ${name}\n📞 *الهاتف:* ${phone}\n📍 *العنوان:* ${address}`;
       
-      window.open(whatsappUrl, '_blank');
-      closeOrderModal();
+      cart = []; saveCartToLocal(); updateCartBar();
+      window.open(`https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`, '_blank');
+      closeOrderModal(); renderProducts();
     }
 
-    window.onclick = function(event) {
-      const modal = document.getElementById('orderModal');
-      if (event.target == modal) {
-        closeOrderModal();
-      }
-    }
-
-    // بناء الواجهة عند تحميل الصفحة
+    window.onclick = function(event) { if (event.target == document.getElementById('orderModal')) closeOrderModal(); }
+    
     document.addEventListener("DOMContentLoaded", renderProducts);
   </script>
-
 </body>
 </html>
